@@ -49,7 +49,7 @@ def cli(ctx: click.Context, json_output: bool, app_url: str | None,
     if app_url:
         cfg.set_override_app_url(app_url.rstrip("/"))
     if token:
-        cfg.set("token", token)
+        cfg.set_override_token(token)
     ctx.obj = {"config": cfg, "json": json_output}
 
 

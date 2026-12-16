@@ -52,6 +52,8 @@ class Config:
         self._data: dict[str, Any] = data or {}
         # Set by CLI flags (--app-url/--local); wins over env and saved config.
         self._override_app_url: Optional[str] = None
+        # Set by --token; wins over env and saved config, never persisted.
+        self._override_token: Optional[str] = None
 
     # ----- loading / saving -------------------------------------------------
     @classmethod
@@ -81,6 +83,10 @@ class Config:
         """Force the app URL for this invocation (from a CLI flag)."""
         self._override_app_url = url.rstrip("/")
 
+    def set_override_token(self, token: str) -> None:
+        """Force the API token for this invocation (from a CLI flag)."""
+        self._override_token = token
+
     @property
     def app_url(self) -> str:
         # Precedence (highest first):
@@ -100,7 +106,11 @@ class Config:
 
     @property
     def token(self) -> Optional[str]:
-        return os.environ.get(ENV_TOKEN) or self._data.get("token")
+        return (
+            self._override_token
+            or os.environ.get(ENV_TOKEN)
+            or self._data.get("token")
+        )
 
     @property
     def user(self) -> Optional[dict[str, Any]]:
